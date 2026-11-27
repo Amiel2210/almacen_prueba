@@ -90,7 +90,7 @@ new class extends Component {
     @endif
 
     <form wire:submit="guardar" class="space-y-4">
-        <h2 class="text-lg font-bold text-[#D81B60]">{{ $producto ? 'Editar producto' : 'Nuevo producto' }}</h2>
+        <h2 class="text-lg font-bold text-[#D81B60]">q2       {{ $producto ? 'Editar producto' : 'Nuevo producto' }}</h2>
 
         <div>
             <label for="codigo" class="block text-sm font-medium">Código</label>

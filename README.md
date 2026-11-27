@@ -137,3 +137,14 @@ Se realizaron pruebas de esfuerzo en los formularios de **Productos** y **Movimi
 | **Productos** (`codigo`) | `FIJ-0255` (código ya registrado en la base de datos) | `unique:productos,codigo` | *"Ese código ya está registrado en el sistema."* |
 | **Productos** (`precio`) | `-15.00` o `0` (valor negativo o nulo) | `numeric`, `min:0.01` | *"El precio debe ser mayor a cero."* |
 | **Movimientos** (`producto_id`) | Campo vacío (intento de guardar sin elegir producto) | `required`, `exists:productos,id` | *"Debe seleccionar un producto."* |
+
+
+### Autenticación y Rutas Protegidas (Tarea 07)
+Se implementó el inicio de sesión con `Auth::attempt()`, regeneración de sesión (`session()->regenerate()`), cierre de sesión seguro vía `POST` y bloqueo contra fuerza bruta (`RateLimiter`: 5 intentos máximos / 60 segundos).
+
+| Método | URI | Nombre | Middleware / Estado |
+| :--- | :--- | :--- | :--- |
+| `GET\|HEAD` | `login` | `login` | `web, guest` (**Pública / Solo invitados**) |
+| `GET\|HEAD` | `productos` | `productos.index` | `web, auth` (**Protegida**) |
+| `GET\|HEAD` | `movimientos` | `movimientos.index` | `web, auth` (**Protegida**) |
+| `POST` | `logout` | `logout` | `web, auth` (**Protegida**) |
