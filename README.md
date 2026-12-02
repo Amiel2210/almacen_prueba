@@ -148,3 +148,13 @@ Se implementó el inicio de sesión con `Auth::attempt()`, regeneración de sesi
 | `GET\|HEAD` | `productos` | `productos.index` | `web, auth` (**Protegida**) |
 | `GET\|HEAD` | `movimientos` | `movimientos.index` | `web, auth` (**Protegida**) |
 | `POST` | `logout` | `logout` | `web, auth` (**Protegida**) |
+
+## Matriz rol por acción
+
+| Acción | admin | almacenero |
+| :--- | :---: | :---: |
+| Ver el listado de productos | Sí | Sí |
+| Registrar entrada o salida de stock | Sí | Sí |
+| Crear o editar productos | Sí | No |
+| Eliminar productos | Sí | No: 403 |
+| Ver reportes y kardex | Sí | Sí |

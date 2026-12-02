@@ -31,10 +31,11 @@ new class extends Component {
         }
 
         if (Auth::attempt(['email' => trim($this->email), 'password' => $this->password])) {
-            RateLimiter::clear($clave);
-            session()->regenerate();
-            return redirect()->route('productos.index');
-        }
+    RateLimiter::clear($clave);
+    session()->regenerate();
+    session()->forget('url.intended');
+    return redirect()->route('productos.index');
+}
 
         RateLimiter::hit($clave, 60);
         $this->addError('email', 'Correo o contraseña incorrectos.');

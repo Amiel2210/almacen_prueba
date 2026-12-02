@@ -7,6 +7,7 @@ use App\Models\User;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Illuminate\Support\Facades\Gate;
 
 new class extends Component {
     public ?Movimiento $movimiento = null;
@@ -64,6 +65,7 @@ new class extends Component {
 
     public function guardar()
     {
+        Gate::authorize('registrar-movimiento');
         $datos = $this->validate();
 
         if ($this->movimiento) {
@@ -86,6 +88,7 @@ new class extends Component {
     #[On('editar-movimiento')]
     public function editar($id)
     {
+        Gate::authorize('es-admin');
         $this->movimiento = Movimiento::findOrFail($id);
         $this->fill($this->movimiento->only('producto_id', 'almacen_id', 'user_id', 'tipo_movimiento'));
         $this->resetValidation();

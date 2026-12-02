@@ -6,4 +6,4 @@ use App\Http\Controllers\Api\ProductoController;
 
 
 
-Route::apiResource('productos', ProductoController::class);
+Route::apiResource('productos', ProductoController::class)->names('api.productos');

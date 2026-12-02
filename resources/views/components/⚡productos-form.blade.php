@@ -4,6 +4,7 @@ use App\Models\Producto;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Illuminate\Support\Facades\Gate;
 
 new class extends Component {
     public ?Producto $producto = null;
@@ -56,6 +57,7 @@ new class extends Component {
 
     public function guardar()
     {
+        Gate::authorize('es-admin');
         $datos = $this->validate();
 
         if ($this->producto) {

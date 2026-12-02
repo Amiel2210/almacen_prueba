@@ -2,6 +2,7 @@
 
 use App\Models\Almacen;
 use App\Models\Producto;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
@@ -46,6 +47,17 @@ new class extends Component {
     #[On('producto-guardado')]
     public function refrescar()
     {
+    }
+
+    public function eliminar($id)
+    {
+        Gate::authorize('es-admin');
+
+        $producto = Producto::findOrFail($id);
+        $producto->stock_almacen()->delete();
+        $producto->delete();
+
+        session()->flash('ok', 'Producto eliminado correctamente.');
     }
 
     #[Computed]
@@ -96,18 +108,22 @@ new class extends Component {
 ?>
 
 <div class="max-w-7xl mx-auto p-4">
+    @if (session('ok'))
+        <p class="text-green-700 font-semibold mb-4">{{ session('ok') }}</p>
+    @endif
+
     <!-- Barra de Búsqueda y Filtros -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
         <input
             type="text"
             wire:model.live.debounce.400ms="buscar"
             placeholder="Buscar por nombre o código..."
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#D81B60]"
         >
 
         <select
             wire:model.live="almacen_id"
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D81B60]"
         >
             <option value="">Todos los almacenes</option>
             @foreach ($this->almacenes as $almacen)
@@ -117,7 +133,7 @@ new class extends Component {
 
         <select
             wire:model.live="estado_stock"
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D81B60]"
         >
             <option value="">Todo el stock</option>
             <option value="con_stock">Con stock disponible</option>
@@ -126,7 +142,7 @@ new class extends Component {
 
         <select
             wire:model.live="rango_precio"
-            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D81B60]"
         >
             <option value="">Todos los precios</option>
             <option value="bajo">Económicos (Menor a S/ 50)</option>
@@ -136,9 +152,9 @@ new class extends Component {
     </div>
 
     <!-- Tabla de datos -->
-    <div class="bg-white shadow-md rounded-lg overflow-hidden">
+    <div class="bg-white shadow-md rounded-lg overflow-hidden border border-[#F8BBD0]">
         <table class="w-full text-sm text-left">
-            <thead class="bg-gray-100 text-gray-700 font-bold uppercase">
+            <thead class="bg-[#FCE4EC] text-[#880E4F] font-bold uppercase">
                 <tr>
                     <th class="px-6 py-3">Código</th>
                     <th class="px-6 py-3">Nombre</th>
@@ -150,20 +166,31 @@ new class extends Component {
             </thead>
             <tbody>
                 @forelse ($this->productos as $producto)
-                    <tr class="border-b hover:bg-gray-50">
+                    <tr class="border-b hover:bg-pink-50/40">
                         <td class="px-6 py-4">{{ $producto->codigo }}</td>
                         <td class="px-6 py-4">{{ $producto->nombre }}</td>
                         <td class="px-6 py-4">{{ $producto->descripcion ?? '-' }}</td>
                         <td class="px-6 py-4">S/ {{ number_format($producto->precio, 2) }}</td>
                         <td class="px-6 py-4">{{ $producto->stock_almacen->sum('stock') }}</td>
-                        <td class="px-6 py-4">
-                            <button
-                                type="button"
-                                wire:click="$dispatch('editar-producto', { id: {{ $producto->id }} })"
-                                class="text-blue-600 hover:underline font-medium"
-                            >
-                                Editar
-                            </button>
+                        <td class="px-6 py-4 flex gap-3">
+                            @can('es-admin')
+                                <button
+                                    type="button"
+                                    wire:click="$dispatch('editar-producto', { id: {{ $producto->id }} })"
+                                    class="text-[#D81B60] hover:underline font-medium cursor-pointer"
+                                >
+                                    Editar
+                                </button>
+
+                                <button
+                                    type="button"
+                                    wire:confirm="¿Eliminar producto?"
+                                    wire:click="eliminar({{ $producto->id }})"
+                                    class="text-red-600 hover:underline font-medium cursor-pointer"
+                                >
+                                    Eliminar
+                                </button>
+                            @endcan
                         </td>
                     </tr>
                 @empty
